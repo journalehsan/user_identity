@@ -7,3 +7,4 @@ edition = "2021"
 iced = { version = "0.12.1", features = ["image", "svg"] }
 whoami = "1.5.1"
 dirs-next = "2.0.0"
+rfd = "0.14.1"
