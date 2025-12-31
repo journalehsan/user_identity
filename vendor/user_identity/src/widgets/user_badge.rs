@@ -145,24 +145,28 @@ fn avatar_view<Message: 'static + Clone>(
     border_width: f32,
     accent: iced::Color,
 ) -> Container<'static, Message> {
+    let outer_size = size as f32;
+    let inner_size = (outer_size - border_width * 2.0).max(1.0);
+    let padding = border_width.max(1.0).round() as u16;
+
     let avatar_widget: Element<'static, Message> = match avatar {
         Some(UserAvatar::Svg(svg_data)) => {
             Svg::new(svg::Handle::from_memory(svg_data.clone().into_bytes()))
-                .width(Length::Fixed(size as f32))
-                .height(Length::Fixed(size as f32))
+                .width(Length::Fixed(inner_size))
+                .height(Length::Fixed(inner_size))
                 .into()
         }
         Some(UserAvatar::Png(bytes))
         | Some(UserAvatar::Jpeg(bytes))
         | Some(UserAvatar::Bmp(bytes)) => Image::new(image::Handle::from_memory(bytes.clone()))
-            .width(Length::Fixed(size as f32))
-            .height(Length::Fixed(size as f32))
+            .width(Length::Fixed(inner_size))
+            .height(Length::Fixed(inner_size))
             .into(),
         None => Svg::new(svg::Handle::from_memory(
             DEFAULT_AVATAR_SVG.as_bytes().to_vec(),
         ))
-        .width(Length::Fixed(size as f32))
-        .height(Length::Fixed(size as f32))
+        .width(Length::Fixed(inner_size))
+        .height(Length::Fixed(inner_size))
         .into(),
     };
 
@@ -177,8 +181,9 @@ fn avatar_view<Message: 'static + Clone>(
     };
 
     container(avatar_element)
-        .width(Length::Fixed(size as f32))
-        .height(Length::Fixed(size as f32))
+        .width(Length::Fixed(outer_size))
+        .height(Length::Fixed(outer_size))
+        .padding(padding)
         .align_x(Horizontal::Center)
         .align_y(Vertical::Center)
         .style(iced::theme::Container::from(
@@ -186,7 +191,7 @@ fn avatar_view<Message: 'static + Clone>(
                 border: iced::Border {
                     color: accent,
                     width: border_width,
-                    radius: (size as f32 / 2.0).into(),
+                    radius: (outer_size / 2.0).into(),
                 },
                 ..iced::widget::container::Appearance::default()
             },
