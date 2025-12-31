@@ -55,7 +55,8 @@ impl Application for Demo {
     fn update(&mut self, message: Self::Message) -> Command<Self::Message> {
         match message {
             Message::Reload => {
-                self.store = UserIdentityStore::new(UserIdentity::current());
+                let identity = UserIdentity::current();
+                self.store.refresh_from_current(identity);
                 self.editing_name = false;
             }
             Message::PickAvatar => {

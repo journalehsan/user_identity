@@ -88,7 +88,12 @@ impl<Message: 'static + Clone> UserBadge<Message> {
             if let Some(on_input) = self.on_name_input {
                 input = input.on_input(on_input);
             }
-            let save = icon_button(SAVE_SVG, self.style.handle_text_size, self.on_save_click);
+            let save = icon_button(
+                SAVE_SVG,
+                self.style.icon_size,
+                self.on_save_click,
+                self.style.accent_color,
+            );
             row![input, save]
                 .spacing(8)
                 .align_items(iced::Alignment::Center)
@@ -96,8 +101,13 @@ impl<Message: 'static + Clone> UserBadge<Message> {
             let name_text = text(self.identity.display_name)
                 .size(self.style.name_text_size)
                 .horizontal_alignment(Horizontal::Left);
-            let name_button = text_button(name_text, self.on_name_click);
-            let edit = icon_button(PENCIL_SVG, self.style.handle_text_size, self.on_edit_click);
+            let name_button = text_button(name_text, self.on_name_click, self.style.accent_color);
+            let edit = icon_button(
+                PENCIL_SVG,
+                self.style.icon_size,
+                self.on_edit_click,
+                self.style.accent_color,
+            );
             row![name_button, edit]
                 .spacing(8)
                 .align_items(iced::Alignment::Center)
@@ -153,7 +163,11 @@ fn avatar_view<Message: 'static + Clone>(
     };
 
     let avatar_element = if let Some(message) = on_click {
-        button(avatar_widget).padding(0).on_press(message).into()
+        button(avatar_widget)
+            .padding(0)
+            .style(iced::theme::Button::Text)
+            .on_press(message)
+            .into()
     } else {
         avatar_widget
     };
@@ -169,13 +183,18 @@ fn icon_button<Message: 'static + Clone>(
     icon_svg: &str,
     size: u16,
     message: Option<Message>,
+    _accent: iced::Color,
 ) -> Element<'static, Message> {
     let icon = Svg::new(svg::Handle::from_memory(icon_svg.as_bytes().to_vec()))
         .width(Length::Fixed(size as f32))
         .height(Length::Fixed(size as f32));
 
     if let Some(message) = message {
-        button(icon).padding(4).on_press(message).into()
+        button(icon)
+            .padding(4)
+            .style(iced::theme::Button::Text)
+            .on_press(message)
+            .into()
     } else {
         container(icon).padding(4).into()
     }
@@ -184,10 +203,15 @@ fn icon_button<Message: 'static + Clone>(
 fn text_button<'a, Message: 'static + Clone>(
     content: iced::widget::Text<'a>,
     message: Option<Message>,
+    accent: iced::Color,
 ) -> Element<'a, Message> {
     if let Some(message) = message {
-        button(content).padding(0).on_press(message).into()
+        button(content)
+            .padding(0)
+            .style(iced::theme::Button::Text)
+            .on_press(message)
+            .into()
     } else {
-        content.into()
+        content.style(accent).into()
     }
 }
