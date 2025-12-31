@@ -79,6 +79,8 @@ impl<Message: 'static + Clone> UserBadge<Message> {
             &self.identity.avatar,
             self.style.avatar_size,
             self.on_avatar_click,
+            self.style.avatar_border_width,
+            self.style.accent_color,
         );
 
         let name_row = if self.editing {
@@ -140,6 +142,8 @@ fn avatar_view<Message: 'static + Clone>(
     avatar: &Option<UserAvatar>,
     size: u16,
     on_click: Option<Message>,
+    border_width: f32,
+    accent: iced::Color,
 ) -> Container<'static, Message> {
     let avatar_widget: Element<'static, Message> = match avatar {
         Some(UserAvatar::Svg(svg_data)) => {
@@ -177,6 +181,16 @@ fn avatar_view<Message: 'static + Clone>(
         .height(Length::Fixed(size as f32))
         .align_x(Horizontal::Center)
         .align_y(Vertical::Center)
+        .style(iced::theme::Container::from(
+            iced::widget::container::Appearance {
+                border: iced::Border {
+                    color: accent,
+                    width: border_width,
+                    radius: (size as f32 / 2.0).into(),
+                },
+                ..iced::widget::container::Appearance::default()
+            },
+        ))
 }
 
 fn icon_button<Message: 'static + Clone>(
