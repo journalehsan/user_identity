@@ -20,12 +20,12 @@ Add this to your `Cargo.toml`:
 user_identity = "0.1.0"
 ```
 
-For Iced integration:
+From GitHub (latest main):
 
 ```toml
 [dependencies]
-user_identity = { version = "0.1.0", features = ["iced"] }
-iced = "0.13"
+user_identity = { git = "https://github.com/journalehsan/user_identity.git" }
+iced = "0.12.1"
 ```
 
 ## Basic Usage
@@ -91,19 +91,28 @@ The library includes ready-to-use widgets for Iced applications:
 ### User Badge Widget
 
 ```rust
-use user_identity::widgets::user_badge::UserBadge;
-use iced::{Element, Renderer};
+use user_identity::styles::UserBadgeStyle;
+use user_identity::widgets::user_badge;
+use user_identity::core::user::UserIdentity;
+use iced::{Element, Theme};
 
 #[derive(Debug, Clone)]
 pub enum Message {
-    // Your app messages
+    PickAvatar,
+    EditName,
+    NameChanged(String),
+    SaveName,
 }
 
-fn view(&self) -> Element<'_, Message, Renderer> {
-    UserBadge::new()
-        .width(iced::Length::Shrink)
-        .height(iced::Length::Shrink)
-        .into()
+fn view(identity: UserIdentity, editing: bool, edit_value: String) -> Element<'static, Message> {
+    user_badge(identity)
+        .style(UserBadgeStyle::default())
+        .editing(editing, edit_value)
+        .on_avatar_click(Message::PickAvatar)
+        .on_edit_click(Message::EditName)
+        .on_name_input(Message::NameChanged)
+        .on_save_click(Message::SaveName)
+        .view()
 }
 ```
 
@@ -112,12 +121,13 @@ fn view(&self) -> Element<'_, Message, Renderer> {
 Customize the appearance of user badges:
 
 ```rust
-use user_identity::styles::user_badge::UserBadgeStyle;
+use user_identity::styles::UserBadgeStyle;
 
-let styled_badge = UserBadge::new()
-    .style(UserBadgeStyle::Custom {
-        // Custom styling options
-    });
+let style = UserBadgeStyle {
+    accent_color: iced::Color::from_rgb(1.0, 0.8, 0.0),
+    avatar_border_width: 2.0,
+    ..UserBadgeStyle::default()
+};
 ```
 
 ## API Reference
